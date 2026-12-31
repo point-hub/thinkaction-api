@@ -2,6 +2,7 @@ import type { IMiddleware, IMiddlewareInput } from '@point-hub/papi';
 
 import { RetrieveRepository } from '@/modules/users/repositories/retrieve.repository';
 import { TokenService } from '@/modules/users/utils/jwt';
+import { sanitizeAuthUser } from '@/modules/users/utils/sanitize-user';
 
 export const authOptionalMiddleware: IMiddleware = async (middlewareInput: IMiddlewareInput) => {
   const bearer = middlewareInput.req['headers']['authorization'];
@@ -24,5 +25,5 @@ export const authOptionalMiddleware: IMiddleware = async (middlewareInput: IMidd
   const retrieveRepository = new RetrieveRepository(middlewareInput.dbConnection);
   const user = await retrieveRepository.handle((decoded as { sub: string }).sub);
 
-  middlewareInput.req['user'] = user;
+  middlewareInput.req['user'] = sanitizeAuthUser(user);
 };

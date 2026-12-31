@@ -10,6 +10,7 @@ import type {
   NotificationType,
 } from '@/modules/notifications/services/notification.service';
 import type { IUserEntity } from '@/modules/users/interface';
+import { toPublicUser } from '@/modules/users/utils/sanitize-user';
 
 import type { IDeleteRepository } from '../repositories/delete.repository';
 import type { IRetrieveRepository } from '../repositories/retrieve.repository';
@@ -74,7 +75,7 @@ export class DeleteUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
       'new',
       {
         ...data,
-        actor: input.user,
+        actor: toPublicUser(input.user),
       },
     );
 

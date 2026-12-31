@@ -1,5 +1,7 @@
 import type { IDatabase, IPipeline } from '@point-hub/papi';
 
+import { SAFE_PUBLIC_USER_PROJECT } from '@/modules/users/utils/sanitize-user';
+
 import { collectionName } from '../entity';
 
 export interface IRetrieveRepository {
@@ -10,7 +12,6 @@ export interface IActor {
   _id: string
   name: string
   username: string
-  email: string
   profile: string
   avatar: string
 }
@@ -19,7 +20,6 @@ export interface IRecipient {
   _id: string
   name: string
   username: string
-  email: string
   profile: string
   avatar: string
 }
@@ -70,6 +70,7 @@ export class RetrieveRepository implements IRetrieveRepository {
           from: 'users',
           localField: 'recipient_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'recipient',
         },
       },
@@ -89,6 +90,7 @@ export class RetrieveRepository implements IRetrieveRepository {
           from: 'users',
           localField: 'actor_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'actor',
         },
       },
@@ -111,22 +113,8 @@ export class RetrieveRepository implements IRetrieveRepository {
           is_read: 1,
           entity: 1,
           created_at: 1,
-          actor: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
-          recipient: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
+          actor: { ...SAFE_PUBLIC_USER_PROJECT },
+          recipient: { ...SAFE_PUBLIC_USER_PROJECT },
         },
       },
     ];

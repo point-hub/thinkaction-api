@@ -2,7 +2,9 @@ import { type IController, type IControllerInput } from '@point-hub/papi';
 
 import cookieConfig from '@/config/cookie';
 
+import type { IUserEntity } from '../interface';
 import { TokenService } from '../utils/jwt';
+import { sanitizeAuthUser } from '../utils/sanitize-user';
 
 export const refreshController: IController = async (controllerInput: IControllerInput) => {
   controllerInput.res.status(200);
@@ -24,7 +26,7 @@ export const refreshController: IController = async (controllerInput: IControlle
     expires: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000), // 5 years
   });
   controllerInput.res.json({
-    ...controllerInput.req['user'],
+    ...sanitizeAuthUser(controllerInput.req['user'] as IUserEntity),
     access_token: accessToken,
     refresh_token: refreshToken,
   });

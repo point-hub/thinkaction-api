@@ -1,5 +1,7 @@
 import type { IDatabase, IPipeline } from '@point-hub/papi';
 
+import { SAFE_PUBLIC_USER_PROJECT } from '@/modules/users/utils/sanitize-user';
+
 import { collectionName } from '../entity';
 
 export interface IRetrieveRepository {
@@ -28,8 +30,16 @@ export interface IRetrieveOutput {
   created_by_id: string
   created_by: {
     _id: string
+    name?: string
     username: string
-    email: string
+    profile?: {
+      status?: string
+      bio?: string
+    }
+    avatar?: {
+      public_domain?: string
+      public_path?: string
+    }
   }
   created_at: Date
   updated_at: Date
@@ -66,6 +76,7 @@ export class RetrieveRepository implements IRetrieveRepository {
           from: 'users',
           localField: 'created_by_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'created_by',
         },
       },
@@ -135,6 +146,7 @@ export class RetrieveRepository implements IRetrieveRepository {
           from: 'users',
           localField: 'comments.created_by',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'temp_comment_users',
         },
       },
@@ -197,21 +209,24 @@ export class RetrieveRepository implements IRetrieveRepository {
           progress: 1,
           created_at: 1,
           // comments
-          comments: 1,
+          comments: {
+            _id: 1,
+            goal_id: 1,
+            parent_id: 1,
+            comment: 1,
+            mentions: 1,
+            created_by_id: 1,
+            created_at: 1,
+            updated_at: 1,
+            created_by: { ...SAFE_PUBLIC_USER_PROJECT },
+          },
           total_comments: 1,
           // cheers
           cheers: 1,
           total_cheers: 1,
           my_cheered_id: 1,
           // users
-          created_by: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
+          created_by: { ...SAFE_PUBLIC_USER_PROJECT },
         },
       },
     ];

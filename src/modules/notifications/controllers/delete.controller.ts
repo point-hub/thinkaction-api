@@ -21,6 +21,7 @@ export const deleteController: IController = async (controllerInput: IController
     // Execute business logic
     const response = await deleteUseCase.handle({
       _id: controllerInput.req['params']['id'],
+      recipient_id: String(controllerInput.req['user']?._id ?? '').toLowerCase(),
     });
 
     // Handle failed response

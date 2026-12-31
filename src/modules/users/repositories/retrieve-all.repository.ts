@@ -1,6 +1,7 @@
 import { type IDatabase, type IPagination, type IPipeline, type IQuery } from '@point-hub/papi';
 
 import { collectionName } from '../entity';
+import { SAFE_PUBLIC_USER_PROJECT } from '../utils/sanitize-user';
 import { type IRetrieveOutput } from './retrieve.repository';
 
 export interface IRetrieveAllRepository {
@@ -30,6 +31,12 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
 
     pipeline.push({
       $match: filter.length ? { $or: filter } : {},
+    });
+
+    pipeline.push({
+      $project: {
+        ...SAFE_PUBLIC_USER_PROJECT,
+      },
     });
 
     const response = await this.database

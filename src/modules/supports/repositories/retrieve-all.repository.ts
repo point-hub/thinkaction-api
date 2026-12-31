@@ -1,5 +1,7 @@
 import type { IDatabase, IPagination, IPipeline, IQuery } from '@point-hub/papi';
 
+import { SAFE_PUBLIC_USER_PROJECT } from '@/modules/users/utils/sanitize-user';
+
 import { collectionName } from '../entity';
 import type { IRetrieveOutput } from './retrieve.repository';
 
@@ -42,6 +44,7 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
           from: 'users',
           localField: 'supporting_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'supporting',
         },
       },
@@ -61,6 +64,7 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
           from: 'users',
           localField: 'supporter_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'supporter',
         },
       },
@@ -78,22 +82,8 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
       {
         $project: {
           _id: 1,
-          supporting: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
-          supporter: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
+          supporting: { ...SAFE_PUBLIC_USER_PROJECT },
+          supporter: { ...SAFE_PUBLIC_USER_PROJECT },
         },
       },
     ];

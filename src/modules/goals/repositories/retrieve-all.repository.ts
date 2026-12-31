@@ -1,5 +1,7 @@
 import { type IDatabase, type IPagination, type IPipeline, type IQuery } from '@point-hub/papi';
 
+import { SAFE_PUBLIC_USER_PROJECT } from '@/modules/users/utils/sanitize-user';
+
 import { collectionName } from '../entity';
 import type { IRetrieveOutput } from './retrieve.repository';
 
@@ -64,6 +66,7 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
           from: 'users',
           localField: 'created_by_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'created_by',
         },
       },
@@ -219,6 +222,7 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
           from: 'users',
           localField: 'comments.created_by_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'temp_comment_users',
         },
       },
@@ -283,7 +287,17 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
           updated_at: 1,
           last_progress_at: 1,
           // comments
-          comments: 1,
+          comments: {
+            _id: 1,
+            goal_id: 1,
+            parent_id: 1,
+            comment: 1,
+            mentions: 1,
+            created_by_id: 1,
+            created_at: 1,
+            updated_at: 1,
+            created_by: { ...SAFE_PUBLIC_USER_PROJECT },
+          },
           total_comments: 1,
           // cheers
           cheers: 1,
@@ -292,14 +306,7 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
           // support
           my_support: 1,
           // users
-          created_by: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
+          created_by: { ...SAFE_PUBLIC_USER_PROJECT },
         },
       },
     ];

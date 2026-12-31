@@ -10,6 +10,7 @@ import type {
   NotificationType,
 } from '@/modules/notifications/services/notification.service';
 import type { IUserEntity } from '@/modules/users/interface';
+import { toPublicUser } from '@/modules/users/utils/sanitize-user';
 
 import { SupportEntity } from '../entity';
 import type { ICreateRepository } from '../repositories/create.repository';
@@ -91,7 +92,7 @@ export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
         'new',
         {
           ...data,
-          actor: input.user,
+          actor: toPublicUser(input.user),
         },
       );
     }
