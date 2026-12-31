@@ -3,6 +3,7 @@ import { BaseUseCase, type IUseCaseOutputFailed, type IUseCaseOutputSuccess } fr
 import type { IUniqueValidation } from '@/utils/unique-validation';
 
 import type { IUserEntity } from '../interface';
+import type { IRetrieveRepository } from '../repositories/retrieve.repository';
 import type { IUpdateRepository } from '../repositories/update.repository';
 import type { IPasswordService } from '../utils/password';
 
@@ -18,6 +19,7 @@ export interface IInput {
 }
 
 export interface IDeps {
+  retrieveRepository: IRetrieveRepository
   updateRepository: IUpdateRepository
   uniqueValidation: IUniqueValidation
   passwordService: IPasswordService
@@ -40,8 +42,9 @@ export interface ISuccessData {
  */
 export class UpdatePasswordUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
   async handle(input: IInput): Promise<IUseCaseOutputSuccess<ISuccessData> | IUseCaseOutputFailed> {
-    // 1. Verify current password using the password service.
-    if (!await this.deps.passwordService.verify(input.data.current_password, input.auth.password as string)) {
+    // 1. Verify current password against the stored password hash.
+    const storedUser = await this.deps.retrieveRepository.handle(input.filter._id);
+    if (!await this.deps.passwordService.verify(input.data.current_password, storedUser.password)) {
       return this.fail({
         code: 422,
         message: 'Invalid password',

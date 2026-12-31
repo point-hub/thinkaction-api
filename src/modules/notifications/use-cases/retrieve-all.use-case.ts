@@ -5,6 +5,7 @@ import type { IRetrieveAllRepository } from '../repositories/retrieve-all.reposi
 
 export interface IInput {
   query: IQuery
+  recipient_id: string
 }
 
 export interface IDeps {
@@ -25,14 +26,20 @@ export interface ISuccessData {
  * Use case: Retrieve a paginated list of all notifications.
  *
  * Responsibilities:
- * 1. Retrieve notification data and pagination information from the repository using the provided query.
- * 2. Return a standardized success response containing the notification list and pagination details.
+ * 1. Validate authenticated recipient identifier.
+ * 2. Retrieve notification data and pagination information scoped to recipient_id.
+ * 3. Return a standardized success response containing the notification list and pagination details.
  */
 export class RetrieveAllUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
   async handle(input: IInput): Promise<IUseCaseOutputSuccess<ISuccessData> | IUseCaseOutputFailed> {
-    // 1. Retrieve notification data and pagination information from the repository.
-    const response = await this.deps.retrieveAllRepository.handle(input.query);
-    // 2. Return a standardized success response containing the notification list and pagination details.
+    const recipientId = input.recipient_id?.trim().toLowerCase();
+    if (!recipientId) {
+      return this.fail({ code: 401, message: 'Unauthorized' });
+    }
+
+    // 2. Retrieve notification data and pagination information scoped to recipient_id.
+    const response = await this.deps.retrieveAllRepository.handle(input.query, recipientId);
+    // 3. Return a standardized success response containing the notification list and pagination details.
     return this.success({
       data: response.data,
       pagination: response.pagination,

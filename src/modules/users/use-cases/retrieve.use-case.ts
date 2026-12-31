@@ -14,8 +14,6 @@ export interface ISuccessData {
   _id: string
   name: string
   username: string
-  email: string
-  is_email_verified: boolean
   profile: {
     status: string
     bio: string
@@ -34,20 +32,18 @@ export interface ISuccessData {
  *
  * Responsibilities:
  * 1. Retrieve user data from the repository using the provided unique identifier (`_id`).
- * 2. Return a standardized success response containing the user's full details.
+ * 2. Return a standardized success response containing the user's public details.
  */
 export class RetrieveUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
   async handle(input: IInput): Promise<IUseCaseOutputSuccess<ISuccessData> | IUseCaseOutputFailed> {
     // 1. Retrieve user data from the repository using the provided unique identifier.
     const response = await this.deps.retrieveRepository.handle(input._id);
 
-    // 2. Return a standardized success response containing the user's full details.
+    // 2. Return a standardized success response containing the user's public details.
     return this.success({
       _id: response._id,
       name: response.name,
       username: response.username,
-      email: response.email,
-      is_email_verified: response.is_email_verified,
       profile: response.profile,
       avatar: response.avatar,
       private_account: response.private_account,

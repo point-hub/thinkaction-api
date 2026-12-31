@@ -1,5 +1,7 @@
 import type { IDatabase, IPipeline } from '@point-hub/papi';
 
+import { SAFE_PUBLIC_USER_PROJECT } from '@/modules/users/utils/sanitize-user';
+
 import { collectionName } from '../entity';
 
 export interface IRetrieveRepository {
@@ -68,6 +70,7 @@ export class RetrieveRepository implements IRetrieveRepository {
           from: 'users',
           localField: 'supporting_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'supporting',
         },
       },
@@ -87,6 +90,7 @@ export class RetrieveRepository implements IRetrieveRepository {
           from: 'users',
           localField: 'supporter_id',
           foreignField: '_id',
+          pipeline: [{ $project: { ...SAFE_PUBLIC_USER_PROJECT } }],
           as: 'supporter',
         },
       },
@@ -104,22 +108,8 @@ export class RetrieveRepository implements IRetrieveRepository {
       {
         $project: {
           _id: 1,
-          supporting: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
-          supporter: {
-            _id: 1,
-            name: 1,
-            username: 1,
-            email: 1,
-            profile: 1,
-            avatar: 1,
-          },
+          supporting: { ...SAFE_PUBLIC_USER_PROJECT },
+          supporter: { ...SAFE_PUBLIC_USER_PROJECT },
         },
       },
     ];

@@ -4,6 +4,7 @@ import { type IAblyService } from '@/modules/ably/services/ably.service';
 import type { IRetrieveRepository as IGoalRetrieveRepository } from '@/modules/goals/repositories/retrieve.repository';
 import type { INotificationService, NotificationType } from '@/modules/notifications/services/notification.service';
 import type { IUserEntity } from '@/modules/users/interface';
+import { toPublicUser } from '@/modules/users/utils/sanitize-user';
 
 import { CommentEntity } from '../entity';
 import type { ICreateRepository } from '../repositories/create.repository';
@@ -89,7 +90,7 @@ export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
       // 6. Publish realtime notification event to the recipient’s channel.
       this.deps.ablyService.publish(`notifications:${goal.created_by._id}`, 'new', {
         ...data,
-        actor: input.user,
+        actor: toPublicUser(input.user),
       });
     }
 
@@ -108,7 +109,7 @@ export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
         this.deps.ablyService.publish(`notifications:${mention._id}`, 'new', {
           ...data,
           type: 'mention',
-          actor: input.user,
+          actor: toPublicUser(input.user),
           recipient_id: mention._id,
           message: `${input.user.username} is mentioning you in a comment`,
         });

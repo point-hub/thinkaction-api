@@ -4,6 +4,7 @@ import { UniqueValidation } from '@/utils/unique-validation';
 import { schemaValidation } from '@/utils/validation';
 
 import type { IUserEntity } from '../interface';
+import { RetrieveRepository } from '../repositories/retrieve.repository';
 import { UpdateRepository } from '../repositories/update.repository';
 import { updatePasswordRules } from '../rules/update-password.rules';
 import { UpdatePasswordUseCase } from '../use-cases/update-password.use-case';
@@ -20,11 +21,13 @@ export const updatePasswordController: IController = async (controllerInput: ICo
     await schemaValidation(controllerInput.req['body'], updatePasswordRules);
 
     // Initialize repositories and utilities
+    const retrieveRepository = new RetrieveRepository(controllerInput.dbConnection, { session });
     const updateRepository = new UpdateRepository(controllerInput.dbConnection, { session });
     const uniqueValidation = new UniqueValidation(controllerInput.dbConnection, { session });
 
     // Initialize use case with dependencies
     const updatePasswordUseCase = new UpdatePasswordUseCase({
+      retrieveRepository,
       updateRepository,
       uniqueValidation,
       passwordService: PasswordService,

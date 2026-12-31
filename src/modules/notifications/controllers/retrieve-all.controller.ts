@@ -17,7 +17,10 @@ export const retrieveAllController: IController = async (controllerInput: IContr
     const retrieveAllUseCase = new RetrieveAllUseCase({ retrieveAllRepository });
 
     // Execute business logic
-    const response = await retrieveAllUseCase.handle({ query: controllerInput.req['query'] });
+    const response = await retrieveAllUseCase.handle({
+      query: controllerInput.req['query'],
+      recipient_id: String(controllerInput.req['user']?._id ?? '').toLowerCase(),
+    });
 
     // Handle failed response
     if (response.status === 'failed') {

@@ -4,6 +4,7 @@ import type { IAblyService } from '@/modules/ably/services/ably.service';
 import type { IRetrieveRepository } from '@/modules/goals/repositories/retrieve.repository';
 import type { INotificationService, NotificationType } from '@/modules/notifications/services/notification.service';
 import type { IUserEntity } from '@/modules/users/interface';
+import { toPublicUser } from '@/modules/users/utils/sanitize-user';
 
 import { CheerEntity } from '../entity';
 import type { ICreateRepository } from '../repositories/create.repository';
@@ -82,7 +83,7 @@ export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
       // Publish realtime notification event to the recipient’s channel.
       this.deps.ablyService.publish(`notifications:${goal.created_by._id}`, 'new', {
         ...data,
-        actor: input.user,
+        actor: toPublicUser(input.user),
       });
     }
 
