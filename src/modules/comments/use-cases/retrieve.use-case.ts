@@ -15,6 +15,11 @@ export interface ISuccessData {
   goal_id: string
   parent_id: string
   comment: string
+  mentions: {
+    _id: string
+    label: string
+    link?: string
+  }[]
   created_by_id: string
   created_at: Date
   updated_at: Date
@@ -25,12 +30,18 @@ export interface ISuccessData {
  *
  * Responsibilities:
  * 1. Retrieve comment data from the repository using the provided unique identifier (`_id`).
- * 2. Return a standardized success response containing the comment's full details.
+ * 2. Return 404 if missing, otherwise return the comment's full details.
  */
 export class RetrieveUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
   async handle(input: IInput): Promise<IUseCaseOutputSuccess<ISuccessData> | IUseCaseOutputFailed> {
     // 1. Retrieve comment data from the repository using the provided unique identifier.
     const response = await this.deps.retrieveRepository.handle(input._id);
+    if (!response || !response._id) {
+      return this.fail({
+        code: 404,
+        message: 'Comment not found',
+      });
+    }
 
     // 2. Return a standardized success response containing the comment's full details.
     return this.success({
@@ -38,6 +49,7 @@ export class RetrieveUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
       goal_id: response.goal_id,
       parent_id: response.parent_id,
       comment: response.comment,
+      mentions: response.mentions ?? [],
       created_by_id: response.created_by_id,
       created_at: response.created_at,
       updated_at: response.updated_at,

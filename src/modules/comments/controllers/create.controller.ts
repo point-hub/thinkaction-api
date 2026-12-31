@@ -5,6 +5,7 @@ import { RetrieveRepository as GoalRetrieveRepository } from '@/modules/goals/re
 import { CreateRepository as NotificationCreateRepository } from '@/modules/notifications/repositories/create.repository';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import type { IUserEntity } from '@/modules/users/interface';
+import { RetrieveByIdsRepository as UserRetrieveByIdsRepository } from '@/modules/users/repositories/retrieve-by-ids.repository';
 import { RetrieveFcmTokensRepository } from '@/modules/users/repositories/retrieve-fcm-tokens.repository';
 import { schemaValidation } from '@/utils/validation';
 
@@ -25,6 +26,7 @@ export const createController: IController = async (controllerInput: IController
     // Initialize repositories and utilities
     const createRepository = new CreateRepository(controllerInput.dbConnection, { session });
     const goalRetrieveRepository = new GoalRetrieveRepository(controllerInput.dbConnection, { session });
+    const userRetrieveByIdsRepository = new UserRetrieveByIdsRepository(controllerInput.dbConnection, { session });
     const notificationCreateRepository = new NotificationCreateRepository(controllerInput.dbConnection, { session });
     const retrieveFcmTokensRepository = new RetrieveFcmTokensRepository(controllerInput.dbConnection, { session });
     const notificationService = new NotificationService({
@@ -36,6 +38,7 @@ export const createController: IController = async (controllerInput: IController
     const createUseCase = new CreateUseCase({
       createRepository,
       goalRetrieveRepository,
+      userRetrieveByIdsRepository,
       notificationService,
       ablyService: AblyService,
     });
@@ -48,6 +51,7 @@ export const createController: IController = async (controllerInput: IController
 
     // Handle failed response
     if (response.status === 'failed') {
+      await session.abortTransaction();
       controllerInput.res.status(response.error.code);
       controllerInput.res.statusMessage = response.error.message;
       controllerInput.res.json(response.error);

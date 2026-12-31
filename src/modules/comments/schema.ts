@@ -32,6 +32,29 @@ export const schema: ISchema[] = [
           bsonType: 'string',
           description: 'The content of the comment.',
         },
+        mentions: {
+          bsonType: 'array',
+          description: 'List of users mentioned in this comment.',
+          items: {
+            bsonType: 'object',
+            required: ['_id', 'label'],
+            properties: {
+              _id: {
+                bsonType: 'objectId',
+                description: 'User ID of the mentioned user.',
+              },
+              label: {
+                bsonType: 'string',
+                description: 'Mention display label (username without leading @).',
+              },
+              link: {
+                bsonType: 'string',
+                description: 'Optional profile link for the mentioned user.',
+              },
+            },
+            additionalProperties: false,
+          },
+        },
         created_by_id: {
           bsonType: 'objectId',
           description: 'The ID of the user who wrote the comment.',
