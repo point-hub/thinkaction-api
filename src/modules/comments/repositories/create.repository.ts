@@ -1,5 +1,4 @@
 import type { IDatabase, IDocument } from '@point-hub/papi';
-import { ObjectId } from 'mongodb';
 
 import { collectionName } from '../entity';
 
@@ -27,12 +26,17 @@ export class CreateRepository implements ICreateRepository {
     };
 
     if (Array.isArray(rawMentions)) {
-      normalizedDocument['mentions'] = rawMentions.map((mention) => ({
-        ...mention,
-        _id: typeof mention._id === 'string' && OBJECT_ID_REGEX.test(mention._id)
-          ? new ObjectId(mention._id)
-          : mention._id,
-      }));
+      normalizedDocument['mentions'] = rawMentions.map((mention) => {
+        const rawId = mention._id;
+        const normalizedId = typeof rawId === 'string' && OBJECT_ID_REGEX.test(rawId.trim())
+          ? rawId.trim().toLowerCase()
+          : rawId;
+
+        return {
+          ...mention,
+          _id: normalizedId,
+        };
+      });
     }
 
     return await this.database.collection(collectionName).create(normalizedDocument, this.options);
