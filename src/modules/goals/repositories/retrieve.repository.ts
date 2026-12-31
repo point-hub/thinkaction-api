@@ -1,6 +1,7 @@
 import type { IDatabase, IPipeline } from '@point-hub/papi';
 
 import { collectionName } from '../entity';
+import type { IGoalThumbnailSource } from '../interface';
 
 export interface IRetrieveRepository {
   handle(_id: string, user_id?: string): Promise<IRetrieveOutput>
@@ -15,6 +16,7 @@ export interface IRetrieveOutput {
   relevant: string
   time: Date
   thumbnail_url: string
+  thumbnail_source?: IGoalThumbnailSource
   visibility: 'public' | 'private' | 'supporters'
   status: 'in-progress' | 'achieved' | 'failed'
   progress?: {
@@ -28,9 +30,17 @@ export interface IRetrieveOutput {
   created_by_id: string
   created_by: {
     _id: string
+    name?: string
     username: string
     email: string
+    profile?: Record<string, unknown>
+    avatar?: Record<string, unknown>
   }
+  comments?: Record<string, unknown>[]
+  total_comments?: number
+  cheers?: Record<string, unknown>[]
+  total_cheers?: number
+  my_cheered_id?: string
   created_at: Date
   updated_at: Date
 }
@@ -105,7 +115,7 @@ export class RetrieveRepository implements IRetrieveRepository {
                       $filter: {
                         input: { $ifNull: ['$cheers', []] },
                         as: 'c',
-                        cond: { $eq: ['$$c.user_id', userId] },
+                        cond: { $eq: ['$$c.created_by_id', userId] },
                       },
                     },
                     0,
@@ -133,7 +143,7 @@ export class RetrieveRepository implements IRetrieveRepository {
       {
         $lookup: {
           from: 'users',
-          localField: 'comments.created_by',
+          localField: 'comments.created_by_id',
           foreignField: '_id',
           as: 'temp_comment_users',
         },
@@ -158,7 +168,7 @@ export class RetrieveRepository implements IRetrieveRepository {
                                 $filter: {
                                   input: '$temp_comment_users',
                                   as: 'user',
-                                  cond: { $eq: ['$$user._id', '$$comment.created_by'] },
+                                  cond: { $eq: ['$$user._id', '$$comment.created_by_id'] },
                                 },
                               },
                             },
@@ -192,10 +202,13 @@ export class RetrieveRepository implements IRetrieveRepository {
           relevant: 1,
           time: 1,
           thumbnail_url: 1,
+          thumbnail_source: 1,
           visibility: 1,
           status: 1,
           progress: 1,
+          created_by_id: 1,
           created_at: 1,
+          updated_at: 1,
           // comments
           comments: 1,
           total_comments: 1,

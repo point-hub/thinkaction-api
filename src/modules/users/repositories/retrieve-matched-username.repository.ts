@@ -1,5 +1,7 @@
 import type { IDatabase, IPagination } from '@point-hub/papi';
 
+import { escapeRegex } from '@/utils/escape-regex';
+
 import { collectionName } from '../entity';
 import { type IRetrieveOutput } from './retrieve.repository';
 
@@ -25,13 +27,13 @@ export class RetrieveMatchedUsernameRepository implements IRetrieveMatchedUserna
           $or: [
             {
               trimmed_username: {
-                $regex: `^${trimmed_username}$`,
+                $regex: `^${escapeRegex(trimmed_username)}$`,
                 $options: 'i',
               },
             },
             {
               trimmed_email: {
-                $regex: `^${trimmed_email}$`,
+                $regex: `^${escapeRegex(trimmed_email)}$`,
                 $options: 'i',
               },
             },

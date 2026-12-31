@@ -3,11 +3,10 @@ import type { IController, IControllerInput } from '@point-hub/papi';
 import { DeleteManyRepository as CheersDeleteManyRepository } from '@/modules/cheers/repositories/delete-many.repository';
 import { DeleteManyRepository as CommentsDeleteManyRepository } from '@/modules/comments/repositories/delete-many.repository';
 import { StorageService } from '@/modules/storages/utils/storage-service';
-import { schemaValidation } from '@/utils/validation';
+import type { IUserEntity } from '@/modules/users/interface';
 
 import { DeleteRepository } from '../repositories/delete.repository';
 import { RetrieveRepository } from '../repositories/retrieve.repository';
-import { updateRules } from '../rules/update.rules';
 import { DeleteUseCase } from '../use-cases/delete.use-case';
 
 export const deleteController: IController = async (controllerInput: IControllerInput) => {
@@ -16,9 +15,6 @@ export const deleteController: IController = async (controllerInput: IController
     // Start database session for transaction
     session = controllerInput.dbConnection.startSession();
     session.startTransaction();
-
-    // Validate request body against schema
-    await schemaValidation(controllerInput.req['body'], updateRules);
 
     // Initialize repositories and utilities
     const deleteRepository = new DeleteRepository(controllerInput.dbConnection, { session });
@@ -38,10 +34,12 @@ export const deleteController: IController = async (controllerInput: IController
     // Execute business logic
     const response = await deleteUseCase.handle({
       _id: controllerInput.req['params']['id'],
+      user: controllerInput.req['user'] as IUserEntity,
     });
 
     // Handle failed response
     if (response.status === 'failed') {
+      await session.abortTransaction();
       controllerInput.res.status(response.error.code);
       controllerInput.res.statusMessage = response.error.message;
       controllerInput.res.json(response.error);

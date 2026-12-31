@@ -1,3 +1,10 @@
+export interface IGoalThumbnailSource {
+  source: 'unsplash' | 'upload'
+  unsplash_photo_id?: string | null
+  photographer_name?: string | null
+  photographer_url?: string | null
+}
+
 export interface IGoalEntity {
   _id?: string
   smart?: string
@@ -7,6 +14,7 @@ export interface IGoalEntity {
   relevant?: string
   time?: Date
   thumbnail_url?: string
+  thumbnail_source?: IGoalThumbnailSource
   visibility?: 'public' | 'private' | 'supporters'
   status?: 'in-progress' | 'achieved' | 'failed'
   progress?: {

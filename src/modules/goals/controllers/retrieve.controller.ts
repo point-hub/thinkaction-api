@@ -17,10 +17,15 @@ export const retrieveController: IController = async (controllerInput: IControll
     const retrieveUseCase = new RetrieveUseCase({ retrieveRepository });
 
     // Execute business logic
-    const response = await retrieveUseCase.handle({ _id: controllerInput.req['params']['id'] });
+    const userId = (controllerInput.req['user'] as { _id?: string } | undefined)?._id;
+    const response = await retrieveUseCase.handle({
+      _id: controllerInput.req['params']['id'],
+      user_id: userId,
+    });
 
     // Handle failed response
     if (response.status === 'failed') {
+      await session.abortTransaction();
       controllerInput.res.status(response.error.code);
       controllerInput.res.statusMessage = response.error.message;
       controllerInput.res.json(response.error);

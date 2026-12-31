@@ -79,13 +79,24 @@ export class RetrieveAllProgressRepository implements IRetrieveAllProgressReposi
   }
 
   private pipeJoinSupporters(query: IQuery): IPipeline[] {
+    const userId = query['user']?._id;
+    if (!userId) {
+      return [
+        {
+          $addFields: {
+            my_support: [],
+          },
+        },
+      ];
+    }
+
     return [
       {
         $lookup: {
           from: 'supports',
           let: {
             createdById: '$created_by_id',
-            userId: { $toObjectId: query['user']?._id },
+            userId: { $toObjectId: userId },
           },
           pipeline: [
             {

@@ -55,6 +55,30 @@ export const schema: ISchema[] = [
           bsonType: 'string',
           description: 'URL of the thumbnail image associated with the goal.',
         },
+        thumbnail_source: {
+          bsonType: 'object',
+          required: ['source'],
+          properties: {
+            source: {
+              bsonType: 'string',
+              enum: ['unsplash', 'upload'],
+              description: 'Origin of the goal thumbnail image.',
+            },
+            unsplash_photo_id: {
+              bsonType: ['string', 'null'],
+              description: 'Unsplash photo ID when source is unsplash.',
+            },
+            photographer_name: {
+              bsonType: ['string', 'null'],
+              description: 'Photographer display name for Unsplash attribution.',
+            },
+            photographer_url: {
+              bsonType: ['string', 'null'],
+              description: 'Photographer profile URL for Unsplash attribution.',
+            },
+          },
+          additionalProperties: false,
+        },
         visibility: {
           bsonType: 'string',
           enum: ['public', 'private', 'supporters'],
@@ -70,11 +94,12 @@ export const schema: ISchema[] = [
           description: 'List of progress updates for this goal.',
           items: {
             bsonType: 'object',
-            required: ['goal_id', 'caption', 'created_at'],
+            required: ['_id', 'goal_id', 'caption', 'created_at'],
             properties: {
               _id: {
                 bsonType: 'string',
-                description: 'Unique identifier for the progress entry.',
+                pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+                description: 'Unique UUIDv7 identifier for the progress entry.',
               },
               goal_id: {
                 bsonType: 'objectId',

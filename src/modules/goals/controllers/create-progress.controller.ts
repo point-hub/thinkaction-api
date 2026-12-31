@@ -1,7 +1,9 @@
 import type { IController, IControllerInput } from '@point-hub/papi';
 
+import type { IUserEntity } from '@/modules/users/interface';
 import { schemaValidation } from '@/utils/validation';
 
+import { RetrieveRepository } from '../repositories/retrieve.repository';
 import { UpdateRepository } from '../repositories/update.repository';
 import { createProgressRules } from '../rules/create-progress.rules';
 import { CreateProgressUseCase } from '../use-cases/create-progress.use-case';
@@ -17,21 +19,25 @@ export const createProgressController: IController = async (controllerInput: ICo
     await schemaValidation(controllerInput.req['body'], createProgressRules);
 
     // Initialize repositories and utilities
+    const retrieveRepository = new RetrieveRepository(controllerInput.dbConnection, { session });
     const updateRepository = new UpdateRepository(controllerInput.dbConnection, { session });
 
     // Initialize use case with dependencies
     const createProgressUseCase = new CreateProgressUseCase({
+      retrieveRepository,
       updateRepository,
     });
 
     // Execute business logic
     const response = await createProgressUseCase.handle({
       _id: controllerInput.req['params']['id'],
+      user: controllerInput.req['user'] as IUserEntity,
       data: controllerInput.req['body'],
     });
 
     // Handle failed response
     if (response.status === 'failed') {
+      await session.abortTransaction();
       controllerInput.res.status(response.error.code);
       controllerInput.res.statusMessage = response.error.message;
       controllerInput.res.json(response.error);
