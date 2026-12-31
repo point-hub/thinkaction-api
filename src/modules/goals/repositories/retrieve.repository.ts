@@ -1,6 +1,7 @@
 import type { IDatabase, IPipeline } from '@point-hub/papi';
 
 import { collectionName } from '../entity';
+import type { IGoalThumbnailSource } from '../interface';
 
 export interface IRetrieveRepository {
   handle(_id: string, user_id?: string): Promise<IRetrieveOutput>
@@ -15,6 +16,7 @@ export interface IRetrieveOutput {
   relevant: string
   time: Date
   thumbnail_url: string
+  thumbnail_source?: IGoalThumbnailSource
   visibility: 'public' | 'private' | 'supporters'
   status: 'in-progress' | 'achieved' | 'failed'
   progress?: {
@@ -192,10 +194,13 @@ export class RetrieveRepository implements IRetrieveRepository {
           relevant: 1,
           time: 1,
           thumbnail_url: 1,
+          thumbnail_source: 1,
           visibility: 1,
           status: 1,
           progress: 1,
+          created_by_id: 1,
           created_at: 1,
+          updated_at: 1,
           // comments
           comments: 1,
           total_comments: 1,

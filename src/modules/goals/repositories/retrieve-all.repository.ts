@@ -276,6 +276,7 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
           relevant: 1,
           time: 1,
           thumbnail_url: 1,
+          thumbnail_source: 1,
           visibility: 1,
           status: 1,
           progress: 1,

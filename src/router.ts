@@ -9,6 +9,7 @@ import commentRouter from './modules/comments/router';
 import fcmRouter from './modules/fcm/router';
 import goalRouter from './modules/goals/router';
 import healthRouter from './modules/health/router';
+import imageRouter from './modules/images/router';
 import notificationRouter from './modules/notifications/router';
 import storageRouter from './modules/storages/router';
 import supportRouter from './modules/supports/router';
@@ -36,6 +37,7 @@ export default async function (baseRouterInput: IBaseAppInput) {
   app.use('/v1/health', await healthRouter(baseRouterInput));
   app.use('/v1/storages', await storageRouter(baseRouterInput));
   app.use('/v1/goals', await goalRouter(baseRouterInput));
+  app.use('/v1/images', await imageRouter(baseRouterInput));
   app.use('/v1/cheers', await cheerRouter(baseRouterInput));
   app.use('/v1/comments', await commentRouter(baseRouterInput));
   app.use('/v1/supports', await supportRouter(baseRouterInput));

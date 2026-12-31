@@ -55,6 +55,30 @@ export const schema: ISchema[] = [
           bsonType: 'string',
           description: 'URL of the thumbnail image associated with the goal.',
         },
+        thumbnail_source: {
+          bsonType: 'object',
+          required: ['source'],
+          properties: {
+            source: {
+              bsonType: 'string',
+              enum: ['unsplash', 'upload'],
+              description: 'Origin of the goal thumbnail image.',
+            },
+            unsplash_photo_id: {
+              bsonType: ['string', 'null'],
+              description: 'Unsplash photo ID when source is unsplash.',
+            },
+            photographer_name: {
+              bsonType: ['string', 'null'],
+              description: 'Photographer display name for Unsplash attribution.',
+            },
+            photographer_url: {
+              bsonType: ['string', 'null'],
+              description: 'Photographer profile URL for Unsplash attribution.',
+            },
+          },
+          additionalProperties: false,
+        },
         visibility: {
           bsonType: 'string',
           enum: ['public', 'private', 'supporters'],

@@ -33,6 +33,7 @@ export const createController: IController = async (controllerInput: IController
 
     // Handle failed response
     if (response.status === 'failed') {
+      await session.abortTransaction();
       controllerInput.res.status(response.error.code);
       controllerInput.res.statusMessage = response.error.message;
       controllerInput.res.json(response.error);
