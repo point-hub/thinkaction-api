@@ -38,12 +38,78 @@ export class RetrieveAllRepository implements IRetrieveAllRepository {
     });
 
     pipeline.push({
+      $lookup: {
+        from: 'goals',
+        let: { goalId: '$goal_id', progressId: '$progress_id' },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $ne: ['$$progressId', null] },
+                  { $eq: ['$_id', '$$goalId'] },
+                ],
+              },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              matched: {
+                $first: {
+                  $filter: {
+                    input: { $ifNull: ['$progress', []] },
+                    as: 'p',
+                    cond: { $eq: ['$$p._id', '$$progressId'] },
+                  },
+                },
+              },
+            },
+          },
+        ],
+        as: 'temp_progress_goal',
+      },
+    });
+
+    pipeline.push({
+      $addFields: {
+        progress: {
+          $let: {
+            vars: { item: { $first: '$temp_progress_goal.matched' } },
+            in: {
+              $cond: [
+                { $ifNull: ['$$item._id', false] },
+                {
+                  _id: '$$item._id',
+                  goal_id: '$goal_id',
+                  caption: '$$item.caption',
+                  media_url: '$$item.media_url',
+                  thumbnail_url: '$$item.thumbnail_url',
+                  created_at: '$$item.created_at',
+                },
+                null,
+              ],
+            },
+          },
+        },
+      },
+    });
+
+    pipeline.push({
+      $unset: 'temp_progress_goal',
+    });
+
+    pipeline.push({
       $project: {
         '_id': 1,
         'goal_id': 1,
+        'parent_id': 1,
+        'progress_id': 1,
+        'progress': 1,
         'comment': 1,
         'mentions': 1,
         'created_at': 1,
+        'updated_at': 1,
         'created_by': {
           '_id': 1,
           'name': 1,

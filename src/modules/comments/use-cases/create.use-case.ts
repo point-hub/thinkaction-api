@@ -7,7 +7,9 @@ import type { IUserEntity } from '@/modules/users/interface';
 import type { IRetrieveByIdsRepository as IUserRetrieveByIdsRepository } from '@/modules/users/repositories/retrieve-by-ids.repository';
 
 import { CommentEntity } from '../entity';
+import type { IProgressSummary } from '../interface';
 import type { ICreateRepository } from '../repositories/create.repository';
+import type { IRetrieveRepository as ICommentRetrieveRepository } from '../repositories/retrieve.repository';
 
 export interface ICommentMention {
   _id: string
@@ -21,6 +23,7 @@ export interface IInput {
     goal_id: string
     comment: string
     parent_id?: string
+    progress_id?: string | null
     mentions?: {
       _id: string
       label: string
@@ -31,6 +34,7 @@ export interface IInput {
 
 export interface IDeps {
   createRepository: ICreateRepository
+  commentRetrieveRepository?: ICommentRetrieveRepository
   goalRetrieveRepository: IGoalRetrieveRepository
   userRetrieveByIdsRepository: IUserRetrieveByIdsRepository
   notificationService: INotificationService
@@ -41,18 +45,20 @@ export interface ISuccessData {
   inserted_id: string
   goal_id: string
   parent_id: string | null
+  progress_id: string | null
   mentions: ICommentMention[]
+  progress: IProgressSummary | null
 }
 
 /**
  * Use case: Handle comment creation.
  *
  * Responsibilities:
- * 1. Retrieve the goal and validate it exists.
+ * 1. Retrieve the goal and validate it exists (plus optional parent_id and progress_id).
  * 2. Deduplicate and canonicalize mentioned users from the DB.
  * 3. Create a CommentEntity and persist it.
  * 4. Notify goal owner (unless self or already mentioned) and mentioned users (excluding self).
- * 5. Return success response with inserted comment ID and canonicalized mentions.
+ * 5. Return success response with inserted comment ID, canonicalized mentions, and embedded progress.
  */
 export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
   async handle(input: IInput): Promise<IUseCaseOutputSuccess<ISuccessData> | IUseCaseOutputFailed> {
@@ -67,8 +73,46 @@ export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
       });
     }
 
+    // 1b. Validate optional parent_id belongs to the same goal.
+    if (input.data.parent_id && this.deps.commentRetrieveRepository) {
+      const parentComment = await this.deps.commentRetrieveRepository.handle(input.data.parent_id);
+      if (!parentComment || !parentComment._id) {
+        return this.fail({
+          code: 404,
+          message: 'Parent comment not found',
+        });
+      }
+      if (parentComment.goal_id?.toString() !== input.data.goal_id) {
+        return this.fail({
+          code: 422,
+          message: 'Parent comment does not belong to this goal',
+        });
+      }
+    }
+
+    // 1c. Validate optional progress_id exists in goal.progress[] and build embedded summary.
+    let embeddedProgress: IProgressSummary | null = null;
+    if (input.data.progress_id) {
+      const matched = goal.progress?.find((item) => item._id === input.data.progress_id);
+      if (!matched) {
+        return this.fail({
+          code: 404,
+          message: 'Progress entry not found for this goal',
+        });
+      }
+
+      embeddedProgress = {
+        _id: matched._id,
+        goal_id: input.data.goal_id,
+        caption: matched.caption,
+        ...(matched.media_url !== undefined ? { media_url: matched.media_url } : {}),
+        ...(matched.thumbnail_url !== undefined ? { thumbnail_url: matched.thumbnail_url } : {}),
+        created_at: matched.created_at,
+      };
+    }
+
     // 2. Deduplicate and canonicalize mentions from real DB user records.
-    let normalizedMentions: ICommentMention[] = [];
+    const normalizedMentions: ICommentMention[] = [];
     if (input.data.mentions && input.data.mentions.length > 0) {
       const uniqueIds = Array.from(new Set(input.data.mentions.map((m) => m._id.toString())));
       const users = await this.deps.userRetrieveByIdsRepository.handle(uniqueIds);
@@ -91,6 +135,7 @@ export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
       comment: input.data.comment,
       created_by_id: actorId,
       ...(input.data.parent_id ? { parent_id: input.data.parent_id } : {}),
+      ...(input.data.progress_id ? { progress_id: input.data.progress_id } : {}),
       ...(normalizedMentions.length > 0 ? { mentions: normalizedMentions } : {}),
     });
 
@@ -148,12 +193,14 @@ export class CreateUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
       });
     }
 
-    // 5. Return success response including canonicalized mentions.
+    // 5. Return success response including canonicalized mentions and embedded progress.
     return this.success({
       inserted_id: responseCreate.inserted_id,
       goal_id: input.data.goal_id,
       parent_id: input.data.parent_id ?? null,
+      progress_id: input.data.progress_id ?? null,
       mentions: normalizedMentions,
+      progress: embeddedProgress,
     });
   }
 }

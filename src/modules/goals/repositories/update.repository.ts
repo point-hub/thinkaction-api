@@ -18,6 +18,6 @@ export class UpdateRepository implements IUpdateRepository {
   ) { }
 
   async handle(_id: string, document: IDocument): Promise<IUpdateOutput> {
-    return await this.database.collection(collectionName).update(_id, document, { ...this.options, upsert: true });
+    return await this.database.collection(collectionName).update(_id, document, this.options);
   }
 }

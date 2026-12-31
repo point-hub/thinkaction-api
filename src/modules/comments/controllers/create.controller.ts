@@ -10,6 +10,7 @@ import { RetrieveFcmTokensRepository } from '@/modules/users/repositories/retrie
 import { schemaValidation } from '@/utils/validation';
 
 import { CreateRepository } from '../repositories/create.repository';
+import { RetrieveRepository as CommentRetrieveRepository } from '../repositories/retrieve.repository';
 import { createRules } from '../rules/create.rules';
 import { CreateUseCase } from '../use-cases/create.use-case';
 
@@ -25,6 +26,7 @@ export const createController: IController = async (controllerInput: IController
 
     // Initialize repositories and utilities
     const createRepository = new CreateRepository(controllerInput.dbConnection, { session });
+    const commentRetrieveRepository = new CommentRetrieveRepository(controllerInput.dbConnection, { session });
     const goalRetrieveRepository = new GoalRetrieveRepository(controllerInput.dbConnection, { session });
     const userRetrieveByIdsRepository = new UserRetrieveByIdsRepository(controllerInput.dbConnection, { session });
     const notificationCreateRepository = new NotificationCreateRepository(controllerInput.dbConnection, { session });
@@ -37,6 +39,7 @@ export const createController: IController = async (controllerInput: IController
     // Initialize use case with dependencies
     const createUseCase = new CreateUseCase({
       createRepository,
+      commentRetrieveRepository,
       goalRetrieveRepository,
       userRetrieveByIdsRepository,
       notificationService,

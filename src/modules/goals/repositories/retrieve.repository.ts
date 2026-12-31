@@ -30,9 +30,17 @@ export interface IRetrieveOutput {
   created_by_id: string
   created_by: {
     _id: string
+    name?: string
     username: string
     email: string
+    profile?: Record<string, unknown>
+    avatar?: Record<string, unknown>
   }
+  comments?: Record<string, unknown>[]
+  total_comments?: number
+  cheers?: Record<string, unknown>[]
+  total_cheers?: number
+  my_cheered_id?: string
   created_at: Date
   updated_at: Date
 }
@@ -107,7 +115,7 @@ export class RetrieveRepository implements IRetrieveRepository {
                       $filter: {
                         input: { $ifNull: ['$cheers', []] },
                         as: 'c',
-                        cond: { $eq: ['$$c.user_id', userId] },
+                        cond: { $eq: ['$$c.created_by_id', userId] },
                       },
                     },
                     0,
@@ -135,7 +143,7 @@ export class RetrieveRepository implements IRetrieveRepository {
       {
         $lookup: {
           from: 'users',
-          localField: 'comments.created_by',
+          localField: 'comments.created_by_id',
           foreignField: '_id',
           as: 'temp_comment_users',
         },
@@ -160,7 +168,7 @@ export class RetrieveRepository implements IRetrieveRepository {
                                 $filter: {
                                   input: '$temp_comment_users',
                                   as: 'user',
-                                  cond: { $eq: ['$$user._id', '$$comment.created_by'] },
+                                  cond: { $eq: ['$$user._id', '$$comment.created_by_id'] },
                                 },
                               },
                             },

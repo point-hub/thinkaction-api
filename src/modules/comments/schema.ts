@@ -15,7 +15,20 @@ export const schema: ISchema[] = [
     collection: collectionName,
     unique: [],
     uniqueIfExists: [],
-    indexes: [],
+    indexes: [
+      {
+        spec: ['goal_id', 'created_at'],
+        options: {},
+      },
+      {
+        spec: ['goal_id', 'progress_id'],
+        options: {
+          partialFilterExpression: {
+            progress_id: { $type: 'string' },
+          },
+        },
+      },
+    ],
     schema: {
       bsonType: 'object',
       required: ['goal_id', 'comment', 'created_by_id', 'created_at'],
@@ -27,6 +40,11 @@ export const schema: ISchema[] = [
         parent_id: {
           bsonType: 'objectId',
           description: 'The ID of the parent comment when this is a reply.',
+        },
+        progress_id: {
+          bsonType: ['string', 'null'],
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+          description: 'Optional UUIDv7 referencing parent goal.progress[]._id.',
         },
         comment: {
           bsonType: 'string',

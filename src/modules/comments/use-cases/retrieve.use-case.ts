@@ -1,5 +1,6 @@
 import { BaseUseCase, type IUseCaseOutputFailed, type IUseCaseOutputSuccess } from '@point-hub/papi';
 
+import type { IProgressSummary } from '../interface';
 import type { IRetrieveRepository } from '../repositories/retrieve.repository';
 
 export interface IInput {
@@ -13,7 +14,9 @@ export interface IDeps {
 export interface ISuccessData {
   _id: string
   goal_id: string
-  parent_id: string
+  parent_id: string | null
+  progress_id: string | null
+  progress: IProgressSummary | null
   comment: string
   mentions: {
     _id: string
@@ -47,7 +50,9 @@ export class RetrieveUseCase extends BaseUseCase<IInput, IDeps, ISuccessData> {
     return this.success({
       _id: response._id,
       goal_id: response.goal_id,
-      parent_id: response.parent_id,
+      parent_id: response.parent_id ?? null,
+      progress_id: response.progress_id ?? null,
+      progress: response.progress ?? null,
       comment: response.comment,
       mentions: response.mentions ?? [],
       created_by_id: response.created_by_id,
